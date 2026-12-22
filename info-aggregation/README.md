@@ -62,6 +62,12 @@ hdc shell aa start -a EntryAbility -b com.example.infoaggregation
 
 未配置签名时产物是 `entry-default-unsigned.hap`，不能装到真机。
 
+### 改 JS 时的开发模式
+
+debug 包启动时会先从 Metro 取 bundle。本工程的 Metro 端口固定为 **8083**（`Index.ets` 里是 `MetroJSBundleProvider.fromServerIp('localhost', 8083)`），和 `rn-demos` 里其他 demo 错开；DevEco 同步时会自动执行 `hdc rport tcp:8083 tcp:8083`。改完 JS 在本目录执行 `npm start -- --port 8083`，再重新启动应用即可看到最新代码。8083 上没有 Metro 时，应用使用 HAP 里打包的 bundle（由 `scripts/build.sh` 生成）。
+
+> 不要把它改回默认的 8081：电脑上若有别的 demo 的 Metro 占着 8081，应用会加载到别人的 bundle，启动时报 `"InfoAggregation" has not been registered`。
+
 ## 两个场景页
 
 ### 场景 1：新闻（`src/screens/NewsScreen.tsx`）

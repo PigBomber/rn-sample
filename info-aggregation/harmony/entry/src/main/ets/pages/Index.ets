@@ -29,7 +29,9 @@ struct Index {
           appKey: "InfoAggregation",
           jsBundleProvider: this.rnohCoreContext?.isDebugModeEnabled ?
             new AnyJSBundleProvider([
-              new MetroJSBundleProvider(),
+              // 本 demo 固定用 8083 端口，和 rn-demos 里其他 demo 的 Metro 错开，
+              // 否则会加载到别的 demo 的 bundle，报 “InfoAggregation” has not been registered
+              MetroJSBundleProvider.fromServerIp('localhost', 8083),
               /**
                * NOTE: The HBC format is recommended for Hermes in a production environment. HBC provides better performance and loading times.
                */
