@@ -1,16 +1,16 @@
-import React, {useCallback, useMemo, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useState} from 'react';
 import type {ReactNode} from 'react';
 import {
   Pressable,
   SafeAreaView,
   ScrollView,
+  StatusBar,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
 import Video from 'react-native-video';
-import {Header} from '../components/Header';
 import {COMMENTS, Comment, VIDEO} from '../data';
 import {palette} from '../theme';
 import {ScreenProps} from '../types';
@@ -255,71 +255,96 @@ export function ShortVideoScreen({onBack}: ScreenProps) {
     ]);
   }, []);
 
+  // 视频铺到状态栏下面，状态栏图标换成浅色；离开页面时恢复
+  useEffect(() => {
+    StatusBar.setBarStyle('light-content', true);
+    return () => StatusBar.setBarStyle('dark-content', true);
+  }, []);
+
   return (
-    <SafeAreaView style={styles.safe} testID="short-video">
-      <Header title="短视频" onBack={onBack} ownsTopInset={false} testID="short-video-header" />
-      <View style={styles.stage} testID="video-stage">
-        <Video
-          source={{uri: VIDEO.url}}
-          style={StyleSheet.absoluteFill}
-          resizeMode="contain"
-          paused={paused}
-          repeat
-          progressUpdateInterval={250}
-          onProgress={data => {
-            if (data.seekableDuration > 0) {
-              setProgress(data.currentTime / data.seekableDuration);
-            }
-          }}
-        />
-        <Pressable
-          style={StyleSheet.absoluteFill}
-          onPress={() => setPaused(value => !value)}
-          accessible={false}
-          testID="video-tap">
-          {paused ? (
-            <View style={styles.bigPlay}>
-              <PlayGlyph size={30} />
-            </View>
-          ) : null}
-        </Pressable>
-
-        <View style={styles.actions} pointerEvents="box-none">
-          <ActionButton
-            label="赞"
-            count={liked ? 2301 : 2300}
-            active={liked}
-            onPress={() => setLiked(value => !value)}
-            testID="like-button">
-            <HeartGlyph size={22} color="#FFFFFF" />
-          </ActionButton>
-          <ActionButton
-            label="评论"
-            count={comments.length}
-            onPress={() => setCommentsOpen(true)}
-            testID="comment-button">
-            <BubbleGlyph size={22} color="#FFFFFF" />
-          </ActionButton>
-          <ActionButton label="分享" count="分享" onPress={() => {}}>
-            <ShareGlyph size={24} color="#FFFFFF" />
-          </ActionButton>
-        </View>
-
-        <Text style={styles.caption} numberOfLines={2}>
-          @{VIDEO.author}
-          {'\n'}
-          {VIDEO.title}
-        </Text>
-
-        <View style={styles.progressTrack} pointerEvents="none" testID="video-progress">
-          <View style={[styles.progressFill, {width: `${progress * 100}%`}]} />
-        </View>
-
-        {commentsOpen ? (
-          <CommentPanel comments={comments} onClose={() => setCommentsOpen(false)} onSend={send} />
+    <View style={styles.root} testID="short-video">
+      {/* 视频铺满整个窗口，状态栏和导航指示条下面也是视频 */}
+      <Video
+        source={{uri: VIDEO.url}}
+        style={StyleSheet.absoluteFill}
+        resizeMode="contain"
+        paused={paused}
+        repeat
+        progressUpdateInterval={250}
+        onProgress={data => {
+          if (data.seekableDuration > 0) {
+            setProgress(data.currentTime / data.seekableDuration);
+          }
+        }}
+      />
+      <Pressable
+        style={StyleSheet.absoluteFill}
+        onPress={() => setPaused(value => !value)}
+        accessible={false}
+        testID="video-tap">
+        {paused ? (
+          <View style={styles.bigPlay}>
+            <PlayGlyph size={30} />
+          </View>
         ) : null}
-      </View>
-    </SafeAreaView>
+      </Pressable>
+
+      {/* 浮层：整屏 SafeAreaView 负责避让状态栏和导航指示条，返回键浮在视频上 */}
+      <SafeAreaView style={styles.safe} pointerEvents="box-none">
+        <View style={styles.topBar}>
+          <Pressable
+            style={styles.backButton}
+            hitSlop={8}
+            onPress={onBack}
+            accessibilityRole="button"
+            accessibilityLabel="返回"
+            testID="short-video-back">
+            <View style={styles.backIcon} />
+          </Pressable>
+        </View>
+
+        <View style={styles.stage} testID="video-stage">
+          <View style={styles.actions} pointerEvents="box-none">
+            <ActionButton
+              label="赞"
+              count={liked ? 2301 : 2300}
+              active={liked}
+              onPress={() => setLiked(value => !value)}
+              testID="like-button">
+              <HeartGlyph size={22} color="#FFFFFF" />
+            </ActionButton>
+            <ActionButton
+              label="评论"
+              count={comments.length}
+              onPress={() => setCommentsOpen(true)}
+              testID="comment-button">
+              <BubbleGlyph size={22} color="#FFFFFF" />
+            </ActionButton>
+            <ActionButton label="分享" count="分享" onPress={() => {}}>
+              <ShareGlyph size={24} color="#FFFFFF" />
+            </ActionButton>
+          </View>
+
+          <Text style={styles.caption} numberOfLines={2}>
+            @{VIDEO.author}
+            {'\n'}
+            {VIDEO.title}
+          </Text>
+
+          <View style={styles.progressTrack} pointerEvents="none" testID="video-progress">
+            <View style={[styles.progressFill, {width: `${progress * 100}%`}]} />
+          </View>
+
+          {commentsOpen ? (
+            <CommentPanel
+              comments={comments}
+              onClose={() => setCommentsOpen(false)}
+              onSend={send}
+            />
+          ) : null}
+        </View>
+      </SafeAreaView>
+    </View>
   );
 }
 
@@ -342,13 +367,44 @@ function PlayGlyph({size}: {size: number}) {
 }
 
 const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-    backgroundColor: palette.dark,
-  },
-  stage: {
+  root: {
     flex: 1,
     backgroundColor: '#000000',
+  },
+  // 铺满窗口的浮层，自己的 padding 就是状态栏和导航指示条的避让。
+    // 只避让上下：横屏时 RNOH 的 SafeAreaView 会把摄像头孔的避让区当成整高的左右 inset，
+    // 通到窗口左右边的内容要显式写 0
+  safe: {
+    ...StyleSheet.absoluteFillObject,
+    paddingLeft: 0,
+    paddingRight: 0,
+  },
+  topBar: {
+    height: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingLeft: 8,
+  },
+  backButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.35)',
+  },
+  backIcon: {
+    width: 10,
+    height: 10,
+    marginLeft: 3,
+    borderLeftWidth: 2,
+    borderBottomWidth: 2,
+    borderColor: '#FFFFFF',
+    transform: [{rotate: '45deg'}],
+  },
+  // 状态栏避让和返回键以下、导航指示条以上的区域
+  stage: {
+    flex: 1,
   },
   bigPlay: {
     position: 'absolute',

@@ -251,9 +251,13 @@ export function MusicScreen({onBack}: ScreenProps) {
 }
 
 const styles = StyleSheet.create({
+    // 只避让上下：横屏时 RNOH 的 SafeAreaView 会把摄像头孔的避让区当成整高的左右 inset，
+    // 通到窗口左右边的内容要显式写 0
   safe: {
     flex: 1,
     backgroundColor: palette.page,
+    paddingLeft: 0,
+    paddingRight: 0,
   },
   body: {
     flex: 1,

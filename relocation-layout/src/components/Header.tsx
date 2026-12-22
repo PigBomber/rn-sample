@@ -72,8 +72,12 @@ export function Header({
 }
 
 const styles = StyleSheet.create({
+    // 只避让上下：横屏时 RNOH 的 SafeAreaView 会把摄像头孔的避让区当成整高的左右 inset，
+    // 通到窗口左右边的内容要显式写 0
   safe: {
     backgroundColor: palette.bar,
+    paddingLeft: 0,
+    paddingRight: 0,
   },
   bar: {
     height: HEADER_HEIGHT,
