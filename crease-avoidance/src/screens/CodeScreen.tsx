@@ -86,20 +86,6 @@ export function CodeScreen() {
             </Text>
             <Text style={styles.refreshText}>二维码每 60 秒自动更新</Text>
           </View>
-          <View style={styles.actions} testID="code-actions">
-            <Pressable
-              style={({pressed}) => [styles.button, styles.buttonSecondary, pressed && styles.buttonPressed]}
-              accessibilityRole="button"
-              testID="code-action-amount">
-              <Text style={styles.buttonSecondaryText}>设置金额</Text>
-            </Pressable>
-            <Pressable
-              style={({pressed}) => [styles.button, styles.buttonPrimary, pressed && styles.buttonPressed]}
-              accessibilityRole="button"
-              testID="code-action-refresh">
-              <Text style={styles.buttonPrimaryText}>刷新二维码</Text>
-            </Pressable>
-          </View>
         </View>
         <View style={styles.options} testID="code-options">
           <OptionRow label="优先支付方式" value="零钱" testID="code-option-method" />
@@ -129,9 +115,7 @@ const styles = StyleSheet.create({
     maxWidth: 360,
     paddingVertical: 20,
     paddingHorizontal: 20,
-    borderRadius: 16,
     alignItems: 'center',
-    backgroundColor: palette.card,
   },
   cardTitle: {
     fontSize: 16,
@@ -159,39 +143,6 @@ const styles = StyleSheet.create({
     marginTop: 8,
     fontSize: 13,
     color: palette.textSecondary,
-  },
-  actions: {
-    width: '100%',
-    maxWidth: 360,
-    marginTop: 20,
-    flexDirection: 'row',
-  },
-  button: {
-    flex: 1,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  buttonSecondary: {
-    backgroundColor: palette.tint,
-  },
-  buttonSecondaryText: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: palette.primary,
-  },
-  buttonPrimary: {
-    marginLeft: 12,
-    backgroundColor: palette.primary,
-  },
-  buttonPrimaryText: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: '#FFFFFF',
-  },
-  buttonPressed: {
-    opacity: 0.7,
   },
   options: {
     marginBottom: 24,
