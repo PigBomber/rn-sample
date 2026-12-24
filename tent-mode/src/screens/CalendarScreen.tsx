@@ -13,7 +13,7 @@ import {
   TODAY,
   WEEKDAYS,
 } from '../data/calendar';
-import {useTentByFold} from '../hooks/useTentByFold';
+import {useTentByWindow} from '../hooks/useTentByWindow';
 import {palette} from '../theme';
 
 // 月历上方各栏的高度合计：标题栏 56 + 月份导航 48 + 星期栏 32
@@ -166,7 +166,7 @@ function TentToday() {
 }
 
 export function CalendarScreen() {
-  const tent = useTentByFold();
+  const tent = useTentByWindow();
   return tent ? <TentToday /> : <MonthCalendar />;
 }
 

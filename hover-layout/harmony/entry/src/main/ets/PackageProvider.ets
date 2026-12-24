@@ -7,11 +7,9 @@
 
 import type { RNPackageContext, RNOHPackage } from '@rnoh/react-native-openharmony';
 import { createRNOHPackages as createRNOHPackagesAutolinking } from './RNOHPackagesFactory'
-import { FoldPosturePackage } from './foldPosture/FoldPosturePackage'
 
 export function getRNOHPackages(ctx: RNPackageContext): RNOHPackage[] {
   return [
     ...createRNOHPackagesAutolinking(ctx),
-    new FoldPosturePackage(ctx),
   ]
 }

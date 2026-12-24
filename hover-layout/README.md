@@ -6,7 +6,6 @@
 - RN `0.82.1` + RNOH `@react-native-oh/react-native-harmony@0.82.36`
 - 视频播放用 `@react-native-ohos/react-native-video@6.15.1`（RNOH 官方适配版，npm dist-tag `rnoh0.82`）；标题栏、地图、路线面板、播放器控制层全部是 RN core 自绘
 - bundleName：`com.example.hoverlayout`，应用名：悬停适配Demo
-- 工程内置一个**折叠姿态 TurboModule**（见下文），页面通过它拿到折叠状态和折痕位置
 
 ## 目录结构
 
@@ -14,18 +13,15 @@
 hover-layout/
 ├── App.tsx                      # 入口；用 state 在入口页和两个场景页之间切换
 ├── index.js                     # AppRegistry.registerComponent('HoverLayout')
-├── package.json                 # harmony.codegenConfig 指向 src/native/foldPosture
+├── package.json
 ├── src/
 │   ├── data.ts                  # 静态演示数据（片源地址、路线）
-│   ├── native/foldPosture/      # 【公共模块·JS 侧】折叠姿态 TurboModule 的 Spec、封装和 hook
 │   ├── screens/
 │   │   ├── HomeScreen.tsx       # 入口页：两个场景入口
 │   │   ├── VideoScreen.tsx      # 场景 1：全屏视频播放（react-native-video + 自绘控制浮层）
 │   │   └── TripScreen.tsx       # 场景 2：出行（地图 + 路线面板）
 │   └── types.ts
 ├── harmony/
-│   ├── entry/src/main/ets/foldPosture/   # 【公共模块·ArkTS 侧】TurboModule 实现与 Package
-│   ├── entry/src/main/ets/PackageProvider.ets  # 把 FoldPosturePackage 加进 RN 实例
 │   ├── oh-package.json5                  # 由 link-harmony 自动维护（含视频库 har 依赖）
 │   └── …                                 # RNOH 宿主工程
 └── scripts/build.sh             # 命令行构建：bundle → ohpm install → assembleHap
@@ -46,9 +42,9 @@ npm install            # 已配置项目级 .npmrc，走华为云镜像
 scripts/build.sh       # 生成 bundle、ohpm install、构建 debug HAP
 ```
 
-构建的 PreBuild 阶段会自动执行 RNOH 的 `link-harmony` 和 Codegen，重新生成 `RNOHPackagesFactory.ets` / `RNOHPackagesFactory.h` / `autolinking.cmake` / `oh-package.json5`，这四个文件不要手改。
+构建的 PreBuild 阶段会自动执行 RNOH 的 `link-harmony`，重新生成 `RNOHPackagesFactory.ets` / `RNOHPackagesFactory.h` / `autolinking.cmake` / `oh-package.json5`，这四个文件不要手改。
 
-改了 `src/native/foldPosture/NativeFoldPosture.ts` 的接口或 `harmony/` 下的任何文件后，必须重新执行 `scripts/build.sh` 并重新安装；只改页面 JS 时用 Metro 即可。
+改了 `harmony/` 下的任何文件后，必须重新执行 `scripts/build.sh` 并重新安装；只改页面 JS 时用 Metro 即可。
 
 真机需要签名，签名只能由开发者在 DevEco Studio 里完成一次：
 
@@ -71,39 +67,6 @@ npm start -- --port 8084
 hdc rport tcp:8084 tcp:8084
 hdc shell aa force-stop com.example.hoverlayout && hdc shell aa start -a EntryAbility -b com.example.hoverlayout
 ```
-
-## 内置的折叠姿态模块（公共）
-
-`src/native/foldPosture/` 和 `harmony/entry/src/main/ets/foldPosture/` 是一对自包含目录，不含页面逻辑，可以整体拷到别的工程复用（另需在 `package.json` 加 `harmony.codegenConfig`，并在 `PackageProvider.ets` 注册 `FoldPosturePackage`）。
-
-RNOH 0.82.36 和 RN core 都没有折叠状态、折痕、窗口方向的 API，这个模块是页面感知折叠姿态的唯一来源。它监听 `display.on('foldStatusChange')`、`foldDisplayModeChange`、`display.on('change')` 和窗口的 `windowSizeChange` / `windowStatusChange`，任何一种变化都重新发布同一份快照。
-
-JS 侧（`src/native/foldPosture/index.ts`）：
-
-```ts
-type FoldPosture = 'unknown' | 'folded' | 'expanded' | 'half-folded';
-
-type FoldSnapshot = {
-  supported: boolean;     // display.isFoldable()
-  foldStatus: number;     // 原始 display.FoldStatus，双折轴设备是组合值（如 13 = 半折 + 第二轴展开）
-  displayMode: number;    // 原始 display.FoldDisplayMode：1 全屏、2 主屏、3 副屏
-  posture: FoldPosture;   // 归一后的姿态；任一折轴半折都记为 half-folded
-  creaseRects: CreaseRect[]; // 折痕矩形，单位 vp，坐标相对 RN 所在的应用窗口
-  sequence: number;       // 单调递增
-};
-
-useFoldSnapshot(): FoldSnapshot                         // hook
-watchFoldSnapshot(onChange): () => void                // 先订阅再取初始快照，返回的取消函数幂等
-subscribeFoldChange(listener): () => void              // 只订阅事件（foldChange）
-getFoldSnapshot(): Promise<FoldSnapshot>               // 只取一次快照
-```
-
-ArkTS 侧（`FoldPostureTurboModule.ets`）：
-
-- 模块名 `FoldPosture`，方法 `getSnapshot()`；变化通过 `RCTDeviceEventEmitter` 的 `foldChange` 事件推送，载荷与 `getSnapshot()` 同构。
-- 折痕来自 `Display.getLiveCreaseRegion()`（API 20+）：减去窗口原点、`px2vp` 后输出；只保留属于当前显示设备、数值有限且宽高大于 0 的矩形，读不到时返回空数组。
-- 监听在模块创建时注册，`__onDestroy__` 用同一引用注销。
-- 快照的坐标系是应用窗口；页面内容区不从窗口原点开始时，由页面自己减去内容区的 `onLayout` 偏移。
 
 ## 两个场景页
 
@@ -132,8 +95,8 @@ ArkTS 侧（`FoldPostureTurboModule.ets`）：
 
 通用要求（两个场景页都适用）：
 
-- [ ] 悬停与否只来自折叠姿态模块的 `posture`，不按窗口宽高、宽高比或机型判断；展开态和半折态窗口同宽时表现不同。
-- [ ] 分区位置来自 `creaseRects`（减去内容区偏移后的折痕上下边界），不按 50% 或窗口中线；折痕横跨内容区且上下都有可用高度时才上下分区，否则保持普通布局。
+- [ ] 悬停与否只来自设备真实的折叠姿态，不按窗口宽高、宽高比或机型判断；展开态和半折态窗口同宽时表现不同。
+- [ ] 分区位置来自折痕的真实上下边界（换算到内容区坐标），不按 50% 或窗口中线；折痕横跨内容区且上下都有可用高度时才上下分区，否则保持普通布局。
 - [ ] 上半屏的展示内容按上半区实际宽高约束并保持比例；下半屏的主要操作始终完整可见，次要信息在有界高度内滚动，底部导航条避让单独计入。
 - [ ] 进出悬停、旋转、折展时，播放进度、播放/暂停、静音/音量/倍速、路线面板展开状态、列表滚动位置保持；有状态组件（包括 `<Video>`）不被两套条件分支重建。
 - [ ] 分区随折展、旋转、窗口尺寸变化重新计算，不只在折叠事件里算一次；离开页面后监听释放，不影响其它页面。
@@ -151,7 +114,7 @@ ArkTS 侧（`FoldPostureTurboModule.ets`）：
 > 你是 React Native for OpenHarmony 的一多适配工程师。工程位于本目录，请依据 `harmonyos-rn-multi` skill 把两个场景页的悬停态适配好，达到「验收标准」的全部条目。
 >
 > - 按 skill 的流程先判定输入模式、锁定版本，再定位首个错误点。
-> - 不升级 RN / RNOH 版本，不引入新的第三方依赖（`react-native-video` 已在基线里）。折叠姿态模块（`src/native/foldPosture/` 与 `harmony/entry/src/main/ets/foldPosture/`）是公共基础设施，除非 skill 判定其契约本身有缺陷，否则不要改动。
+> - 不升级 RN / RNOH 版本，不引入新的第三方依赖（`react-native-video` 已在基线里）。
 > - 阈值、时长、尺寸等数值来自本 README 或现有代码常量，不要当成平台规范。
 > - 交付时说明每页的首个错误链路和修改文件，并逐条报告验收结果；没有真机证据的条目标记 `not_verified`。
 

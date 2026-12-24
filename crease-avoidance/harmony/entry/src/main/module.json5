@@ -23,10 +23,6 @@
       },
       {
         "name": "ohos.permission.VIBRATE"
-      },
-      {
-        // 折叠姿态模块里的重力监听要用（帐篷态判定）
-        "name": "ohos.permission.ACCELEROMETER"
       }
     ],
     "metadata": [
