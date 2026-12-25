@@ -19,7 +19,7 @@
 #
 # 关于 Metro 端口：debug 包启动时会先连设备的 localhost:<端口>（经 hdc 反向端口回到主机）。
 # 主机该端口上如果跑着别的工程的 Metro，应用会拿到错的 bundle 而红屏（"XXX has not been
-# registered"），所以每次部署前会先结束占用该端口的进程。需要热更新时，部署完再自己起 Metro。
+# registered"），所以 debug 部署前会先结束该端口上的 Metro。需要热更新时，部署完再自己起 Metro。
 set -euo pipefail
 
 # 注意：系统自带的 bash 3.2 会把紧跟在 $变量 后面的中文/全角字符的首字节吞进变量名，
@@ -73,7 +73,7 @@ device_name() {
 
 # 已连接的设备及其机型。CONN_ID / CONN_MODEL 是下标对应的一对数组，个数为 conn_count；
 # 数组可能为空，而 bash 3.2 在 set -u 下不能展开空数组，所以一律先用 conn_count 判断。
-CONNECTED="$("$HDC_BIN" list targets 2>/dev/null | awk '{print $1}' | grep -v '^\[Empty\]$' || true)"
+CONNECTED="$("$HDC_BIN" list targets 2>/dev/null | tr -d '\r' | awk '{print $1}' | grep -v '^\[Empty\]$' || true)"
 CONN_ID=() CONN_MODEL=()
 conn_count=0
 while IFS= read -r id; do
@@ -89,7 +89,7 @@ if [ -n "$pick" ]; then
   # 明确指定的设备必须都在线
   missing=""
   for id in $pick; do
-    grep -qx -- "$id" <<<"$CONNECTED" || missing="$missing $id"
+    grep -Fqx -- "$id" <<<"$CONNECTED" || missing="$missing $id"
   done
   if [ -n "$missing" ]; then
     echo "错误：指定的设备未连接：$missing"
@@ -116,7 +116,7 @@ elif [ -t 0 ] && [ -t 1 ]; then
     answer="$(echo "$answer" | tr 'A-Z' 'a-z')"
     if [ -z "$answer" ]; then
       for id in "${DEVICES[@]}"; do
-        if grep -qx -- "$id" <<<"$CONNECTED"; then online="$online $id"; else skipped="$skipped $id"; fi
+        if grep -Fqx -- "$id" <<<"$CONNECTED"; then online="$online $id"; else skipped="$skipped $id"; fi
       done
       if [ -z "$online" ]; then echo "DEVICES 里的默认设备都不在线，请输入序号或 a"; continue; fi
       break
@@ -142,7 +142,7 @@ elif [ -t 0 ] && [ -t 1 ]; then
 else
   # 非交互运行：用 DEVICES 里当前在线的
   for id in "${DEVICES[@]}"; do
-    if grep -qx -- "$id" <<<"$CONNECTED"; then online="$online $id"; else skipped="$skipped $id"; fi
+    if grep -Fqx -- "$id" <<<"$CONNECTED"; then online="$online $id"; else skipped="$skipped $id"; fi
   done
   if [ -z "$online" ]; then
     echo "错误：DEVICES 里的设备一台都没有连接（${skipped}）"
@@ -152,18 +152,31 @@ else
 fi
 [ -z "$skipped" ] || echo "警告：以下设备未连接，本次跳过：$skipped"
 
-# Metro 端口：取 harmony/entry/hvigorfile.ts 里 createRNOHModulePlugin 的 metro: {port: N}
-METRO_PORT="$(grep -oE 'port:[[:space:]]*[0-9]+' "$ROOT/harmony/entry/hvigorfile.ts" 2>/dev/null | head -n 1 | grep -oE '[0-9]+' || true)"
+# 先读取构建插件的配置。未配置时查宿主指定的 localhost 端口或无参 Provider 的默认值。
+METRO_PORT=""
+if [ "$MODE" = debug ]; then
+  METRO_PORT="$(grep -oE 'port:[[:space:]]*[0-9]+' "$ROOT/harmony/entry/hvigorfile.ts" 2>/dev/null | head -n 1 | grep -oE '[0-9]+' || true)"
+  if [ -z "$METRO_PORT" ]; then
+    entry="$ROOT/harmony/entry/src/main/ets/pages/Index.ets"
+    METRO_PORT="$(sed -nE "s/.*MetroJSBundleProvider\\.fromServerIp\\([[:space:]]*['\"]localhost['\"][[:space:]]*,[[:space:]]*([0-9]+).*/\\1/p" "$entry" | head -n 1)"
+    if [ -z "$METRO_PORT" ] && grep -qE 'new[[:space:]]+MetroJSBundleProvider\([[:space:]]*\)' "$entry"; then
+      METRO_PORT=8081
+    fi
+  fi
+fi
 
-# 构建前先结束占着 Metro 端口的进程，原因见文件头
+# 只结束确认过的 Metro，避免误关同端口的其他程序。
 if [ -n "$METRO_PORT" ]; then
-  busy="$(lsof -nP -iTCP:"$METRO_PORT" -sTCP:LISTEN -t 2>/dev/null | sort -u | tr '\n' ' ' || true)"
-  killed=""
-  for p in $busy; do
-    echo "端口 ${METRO_PORT} 被占用，先结束：pid ${p} $(ps -o command= -p "$p" 2>/dev/null | cut -c1-120 || true)"
-    kill "$p" 2>/dev/null && killed="$killed $p" || true
-  done
-  [ -z "$killed" ] || sleep 1
+  busy="$(lsof -nP -iTCP:"$METRO_PORT" -sTCP:LISTEN -t 2>/dev/null | sort -u || true)"
+  if [ -n "$busy" ]; then
+    if ! [[ "$busy" =~ ^[0-9]+$ ]] || ! [ "$(curl -q --noproxy '*' -fsS --max-time 3 "http://127.0.0.1:$METRO_PORT/status" 2>/dev/null || true)" = 'packager-status:running' ]; then
+      echo "端口 ${METRO_PORT} 被占用，未能确认唯一的 Metro 进程，请先检查。"
+      exit 1
+    fi
+    echo "停止端口 ${METRO_PORT} 的 Metro 进程 ${busy}"
+    kill "$busy"
+    sleep 1
+  fi
 fi
 
 if [ "$NO_BUILD" = 1 ]; then

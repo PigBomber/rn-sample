@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 命令行构建：JS bundle → ohpm install → hvigor assembleHap
+# 命令行构建：npm install → JS bundle → ohpm install → hvigor assembleHap
 #
 # 用法：
 #   scripts/build.sh            # 构建 debug HAP
@@ -21,6 +21,7 @@ export NODE_HOME="${NODE_HOME:-$DEVECO/tools/node}"
 export PATH="$NODE_HOME/bin:$DEVECO/tools/ohpm/bin:$DEVECO/tools/hvigor/bin:$PATH"
 
 cd "$ROOT"
+npm install
 if [ "$MODE" = "release" ]; then
   npm run bundle:release
 else
