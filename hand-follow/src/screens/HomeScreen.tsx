@@ -1,0 +1,65 @@
+import React from 'react';
+import {Pressable, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {Header} from '../components/Header';
+import {palette} from '../theme';
+import {Route} from '../types';
+
+type Scenario = {
+  key: Exclude<Route, 'home'>;
+  title: string;
+  summary: string;
+};
+
+const SCENARIOS: Scenario[] = [
+  {key: 'feed', title: '资讯首页', summary: '底部悬浮页签和悬浮按钮'},
+  {key: 'editor', title: '图片编辑', summary: '底部工具栏'},
+];
+
+export function HomeScreen({onOpen}: {onOpen: (route: Exclude<Route, 'home'>) => void}) {
+  return (
+    <View style={styles.root} testID="home">
+      <Header title="RN 按钮易点击 Demo" />
+      <ScrollView contentContainerStyle={styles.content}>
+        {SCENARIOS.map(scenario => (
+          <Pressable
+            key={scenario.key}
+            style={styles.card}
+            onPress={() => onOpen(scenario.key)}
+            accessibilityRole="button"
+            accessibilityLabel={scenario.title}
+            testID={`home-${scenario.key}`}>
+            <Text style={styles.cardTitle}>{scenario.title}</Text>
+            <Text style={styles.cardSummary}>{scenario.summary}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: palette.page,
+  },
+  content: {
+    padding: 12,
+  },
+  card: {
+    marginBottom: 12,
+    paddingVertical: 18,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    backgroundColor: palette.card,
+  },
+  cardTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: palette.textPrimary,
+  },
+  cardSummary: {
+    marginTop: 4,
+    fontSize: 13,
+    color: palette.textSecondary,
+  },
+});
