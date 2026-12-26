@@ -108,19 +108,3 @@ hdc shell aa force-stop com.example.hoverlayout && hdc shell aa start -a EntryAb
 - [ ] 场景 2：悬停时地图在上、路线面板限制在下半区（卡片限高贴底，内容在面板内滚动），遮罩只盖下半区，点上半屏地图不收起面板。
 
 建议在折叠屏上按「展开 → 半折悬停 → 展开 → 折叠 → 分屏」逐项勾选；半折时分别试折痕水平和折痕竖直两种放法。视频页需要能访问片源的网络。
-
-## 给适配模型的任务书
-
-> 你是 React Native for OpenHarmony 的一多适配工程师。工程位于本目录，请依据 `harmonyos-rn-multi` skill 把两个场景页的悬停态适配好，达到「验收标准」的全部条目。
->
-> - 按 skill 的流程先判定输入模式、锁定版本，再定位首个错误点。
-> - 不升级 RN / RNOH 版本，不引入新的第三方依赖（`react-native-video` 已在基线里）。
-> - 阈值、时长、尺寸等数值来自本 README 或现有代码常量，不要当成平台规范。
-> - 交付时说明每页的首个错误链路和修改文件，并逐条报告验收结果；没有真机证据的条目标记 `not_verified`。
-
-## 说明
-
-- 基线已在 HUAWEI Pura X Max（HarmonyOS 7.0 / API 26）真机核对：平放时入口页正常，视频页能联网播放、控制浮层布局正常；半折竖屏时折痕横穿视频画面，问题态成立。半折下控制浮层压在折痕上的截图、出行页在半折下的问题态还没在真机上核对。
-- 地图是几个 View 拼的示意图；播放器控制层是 RN core 自绘，没有用库自带的原生控制条。
-- 视频库注意：`@react-native-oh-tpl/react-native-video` 是已归档的旧包（原生侧不含自动链接声明，0.82.36 的 CLI 会跳过它），要用迁移后的 `@react-native-ohos/react-native-video`。
-- `harmony/build-profile.json5` 含签名信息，已被 `harmony/.gitignore` 忽略；模板见 `harmony/build-profile.template.json5`。

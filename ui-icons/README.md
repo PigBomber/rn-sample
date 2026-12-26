@@ -120,19 +120,3 @@ hdc shell aa force-stop com.example.uiicons && hdc shell aa start -a EntryAbilit
 - [ ] 平板、三折叠、智慧屏：没有对应设备时标记 `not_verified`。
 
 建议在折叠屏上按「折叠态 → 展开竖屏 → 展开横屏 → 再折叠」逐项勾选；工具栏页分别点前 5 个工具和「更多」里的工具。
-
-## 给适配模型的任务书
-
-> 你是 React Native for OpenHarmony 的一多适配工程师。工程位于本目录，请依据 `harmonyos-rn-multi` skill 把快捷入口页和工具栏页的图标适配好，达到「验收标准」的全部条目。
->
-> - 按 skill 的流程先判定输入模式、锁定版本，再定位首个错误点。
-> - 不升级 RN / RNOH 版本，不引入新的第三方依赖；只改 JS/TS，`harmony/` 不用动。
-> - 阈值、间距、尺寸等数值来自本 README、现有代码常量或 skill 引用的设计标准，不要自己发明平台规范。
-> - 交付时说明首个错误链路和修改文件，并逐条报告验收结果；没有真机证据的条目标记 `not_verified`。
-
-## 说明
-
-- 基线尚未在真机上逐项核对，核对后在本节补充各形态的实测数字。
-- 图标是自绘组件：图标本体指 `IconTile` 画的那块圆角方形，不是中间的字形。
-- 入口二级页上的大图标、标题栏的返回箭头和各处文字都是固定尺寸，不属于本场景的问题。
-- 页面根的 `SafeAreaView` 和入口页标题栏都显式写了 `paddingLeft: 0`、`paddingRight: 0`：不写时 RNOH 的 core `SafeAreaView` 在横屏会把摄像头孔的避让区当成整高的左右 inset（41.5vp），页面连同标题栏窄一截。

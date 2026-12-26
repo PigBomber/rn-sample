@@ -116,20 +116,3 @@ hdc shell aa force-stop com.example.whitespacebalance && hdc shell aa start -a E
 - [ ] 折叠态（外屏约 459vp 宽）和直板机宽度下三个页面无退化：新闻页、自选股页与现在一致，热点页不留右侧空白；展开竖屏（约 665vp 宽）下新闻是 2 列、自选股按可用宽度追加列，不出现挤成一团或只有半列的末行。
 
 建议在折叠屏上按「展开竖屏 → 展开横屏 → 折叠 → 分屏」逐项勾选，每个形态都用 `whitespace-ratio.mjs` 量一次。
-
-## 给适配模型的任务书
-
-> 你是 React Native for OpenHarmony 的一多适配工程师。工程位于本目录，请依据 `harmonyos-rn-multi` skill 把新闻页、热点页和自选股页的留白适配好，达到「验收标准」的全部条目。
->
-> - 按 skill 的流程先判定输入模式、锁定版本，再定位首个错误点。
-> - 不升级 RN / RNOH 版本，不引入新的第三方依赖；只改 JS/TS，`harmony/` 不用动。
-> - 阈值、列数、尺寸等数值来自本 README、现有代码常量或 skill 引用的设计标准，不要自己发明平台规范。
-> - 交付时说明首个错误链路和修改文件，并逐条报告验收结果；没有真机证据的条目标记 `not_verified`。
-
-## 说明
-
-- 基线已装到 HUAWEI Pura X Max（HarmonyOS 7.0 / API 26，密度 2.75）。**展开横屏实测**（窗口 939.6 × 664.7vp）：新闻页列表区 939.6 × 541.8vp、卡片 360vp 居中，两侧各一条 792px（288vp）宽的空白，页面留白率 63.5%；自选股每行 2584 × 165px，行内最大空白矩形 1888～1964px 宽，占行面积 73.1%～76.0%，表头 79.3%。
-- **尚未实测**：热点页横屏数字，以及三个页面的展开竖屏、折叠态数字，都是按窗口尺寸和页面写死的尺寸推算的，核对后更新本节。
-- 页面根的 `SafeAreaView` 和首页标题栏都显式写了 `paddingLeft: 0`、`paddingRight: 0`：不写时 RNOH 的 core `SafeAreaView` 在横屏会把摄像头孔的避让区当成整高的左右 inset（41.5vp），页面连同标题栏窄一截；写 0 后标题栏与窗口等宽（939.6vp）。
-- 量留白的做法：`hdc shell uitest dumpLayout -p x.json` 取区域矩形，`hdc shell uitest screenCap -p x.png` 截无损图（`snapshot_display` 只出 JPEG），两者在同一页面状态下成对使用；`dumpLayout` 里文字节点的 `bounds` 是文字外框，名称这种被列容器拉伸过的外框会把行内空档盖住，按它量自选股每行只有 1.3% 的空白。
-- `harmony/build-profile.json5` 含签名信息，已被 `harmony/.gitignore` 忽略；模板见 `harmony/build-profile.template.json5`。

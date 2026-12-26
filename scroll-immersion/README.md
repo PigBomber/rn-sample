@@ -101,17 +101,3 @@ hdc shell aa start -a EntryAbility -b com.example.scrollimmersion
 - [ ] 场景 3：宽屏只收标题栏，侧栏常驻；窄屏标题栏和底部页签联动；宽窄来回切换不重挂列表、不残留收起状态。
 
 建议在 Mate XT 2 上按「折叠态 → 展开态 → 全展开 → 横屏 → 分屏」逐项勾选，每一项至少检查：上滑收起、下滑恢复、停留恢复、尺寸变化后还原。
-
-## 给适配模型的任务书
-
-> 你是 React Native for OpenHarmony 的一多适配工程师。工程位于本目录，请依据 `harmonyos-rn-multi` skill 把三个场景页的滑动沉浸适配好，达到「验收标准」的全部条目。
->
-> - 按 skill 的流程先判定输入模式、锁定版本，再定位首个错误点。
-> - 不升级 RN / RNOH 版本，不引入新的第三方依赖，不改动 `harmony/` 宿主（除非 skill 判定必须）。
-> - 阈值、时长、距离等数值来自本 README 或现有代码常量，不要当成平台规范。
-> - 交付时说明每页的首个错误链路和修改文件，并逐条报告验收结果；没有真机证据的条目标记 `not_verified`。
-
-## 说明
-
-- `FeedScreen` 里的 `700`、`FavoritesScreen` 里的 `840`、两处的 `80` 都是演示用的业务常量，不是平台规范。
-- `harmony/build-profile.json5` 含签名信息，已被 `harmony/.gitignore` 忽略；模板见 `harmony/build-profile.template.json5`。

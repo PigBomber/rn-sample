@@ -90,19 +90,3 @@ hdc shell aa force-stop com.example.creaseavoidance && hdc shell aa start -a Ent
 - [ ] 非折叠设备、展开态、折叠态、平板、分屏下页面与现在一致，无退化；半折横放（竖向折痕）时保持普通布局。
 
 建议在折叠屏上按「展开 → 半折悬停竖放 → 展开 → 折叠 → 分屏」逐项勾选。
-
-## 给适配模型的任务书
-
-> 你是 React Native for OpenHarmony 的一多适配工程师。工程位于本目录，请依据 `harmonyos-rn-multi` skill 把收付款码页的折痕避让适配好，达到「验收标准」的全部条目。
->
-> - 按 skill 的流程先判定输入模式、锁定版本，再定位首个错误点。
-> - 不升级 RN / RNOH 版本，不引入新的第三方依赖。
-> - 阈值、时长、尺寸等数值来自本 README、现有代码常量或 skill 引用的设计标准，不要自己发明平台规范。
-> - 交付时说明首个错误链路和修改文件，并逐条报告验收结果；没有真机证据的条目标记 `not_verified`。
-
-## 说明
-
-- 基线已装到 HUAWEI Pura X Max（HarmonyOS 7.0 / API 26）核对，展开竖屏下的实测：折痕带 434.2～505.5vp（横贯整宽），二维码 306.9～526.9vp，被折痕带切过中下部；码号 541～562vp、选项行 760～888vp 在折痕带下方。半折竖放与展开竖屏窗口同宽同高、折痕位置相同。
-- 二维码是真实可扫的（内容是华为开发者网站地址），用 View 按模块画出来，没有用图片或第三方库。
-- 实测中出现过一次：设备横屏启动再转回竖屏后，页面整体变窄、内容不在屏幕里居中。那是 RNOH `SafeAreaView` 转屏后多出一个右内边距造成的（竖屏冷启动正常，重启 App 即恢复），和折痕无关。
-- `harmony/build-profile.json5` 含签名信息，已被 `harmony/.gitignore` 忽略；模板见 `harmony/build-profile.template.json5`。

@@ -105,18 +105,3 @@ hdc shell aa start -a EntryAbility -b com.example.layoutscaling
 - [ ] 场景 2：手势结束才变一档并有过渡动画；列表不重建、不回到顶部；窗口变化不冲掉手动列数；到 1 列和 5 列后不再响应。
 
 建议在 Mate XT 2 上按「折叠态 → 展开态 → 全展开 → 横屏 → 分屏」逐项勾选。调列验收要固定窗口宽度，从可增可减的列数开始，分别捏合和张开，每次至少检查：是否只变一档、卡片是否平滑移位、滚动位置是否保持、单指滚动和点击是否正常。
-
-## 给适配模型的任务书
-
-> 你是 React Native for OpenHarmony 的一多适配工程师。工程位于本目录，请依据 `harmonyos-rn-multi` skill 把两个场景页的布局缩放适配好，达到「验收标准」的全部条目。
->
-> - 按 skill 的流程先判定输入模式、锁定版本，再定位首个错误点。
-> - 不升级 RN / RNOH 版本，不引入新的第三方依赖，不改动 `harmony/` 宿主（除非 skill 判定必须）。
-> - 阈值、列数范围、倍率范围、动画时长等数值来自本 README 或现有代码常量，不要当成平台规范。
-> - 交付时说明每页的首个错误链路和修改文件，并逐条报告验收结果；没有真机证据的条目标记 `not_verified`。
-
-## 说明
-
-- 壁纸的 `CARD_MIN_WIDTH`（160）和新闻的 `LANE_THRESHOLDS`（600/900/1200/1500）都是演示用的业务常量，不是平台规范。
-- `harmony/build-profile.json5` 含签名信息，已被 `harmony/.gitignore` 忽略；模板见 `harmony/build-profile.template.json5`。
-- `harmony/entry/src/main/ets/pages/Index.ets` 里的 Metro 地址固定为 `localhost:8082`，这是为了和 `rn-demos` 里其他 demo 同时开发，与场景无关。

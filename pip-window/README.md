@@ -89,20 +89,3 @@ hdc shell aa force-stop com.example.pipwindow && hdc shell aa start -a EntryAbil
 - [ ] 入口页和播放页在手机、展开态、折叠态、平板、分屏下与现在一致，无退化。
 
 建议按「播放中点返回 → 入口页（小窗在播）→ 回到播放页 → 小窗里暂停 → 关闭小窗 → 回到播放页 → 折展 → 再点返回」逐项走一遍。视频页需要能访问片源的网络，画中画需要系统设置里的画中画开关打开。
-
-## 给适配模型的任务书
-
-> 你是 React Native for OpenHarmony 的一多适配工程师。工程位于本目录，请依据 `harmonyos-rn-multi` skill 把视频播放页的画中画适配好，达到「验收标准」的全部条目。
->
-> - 按 skill 的流程先判定输入模式、锁定版本，再定位首个错误点。
-> - 不升级 RN / RNOH 版本，不引入新的第三方依赖，不修改 `node_modules` 里的库（`react-native-video` 已在基线里）。需要原生侧配合而当前工程做不到的，写成对端交接项。
-> - 阈值、时长、尺寸等数值来自本 README 或现有代码常量，不要当成平台规范。
-> - 交付时说明首个错误链路和修改文件，并逐条报告验收结果；没有真机证据的条目标记 `not_verified`。
-
-## 说明
-
-- 基线用 API 26 构建，已装到 HUAWEI Pura X Max（HarmonyOS 7.0）上；问题态的逐项真机核对还没做，验完更新这一节。
-- 播放器控制层是 RN core 自绘，没有用库自带的原生控制条。
-- 本 demo 的验收只针对「播放中点返回进入小窗」这一条链路；回桌面自动进入小窗不在验收里，做了不算错。
-- 视频库注意：`@react-native-oh-tpl/react-native-video` 是已归档的旧包（原生侧不含自动链接声明，0.82.36 的 CLI 会跳过它），要用迁移后的 `@react-native-ohos/react-native-video`。
-- `harmony/build-profile.json5` 含签名信息，已被 `harmony/.gitignore` 忽略；模板见 `harmony/build-profile.template.json5`。
