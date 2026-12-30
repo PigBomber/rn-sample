@@ -22,10 +22,14 @@ export function ArticleScreen({onBack}: ArticleScreenProps) {
   const [favorite, setFavorite] = useState(false);
   const theme = readerPalette[mode];
 
-  // 阅读页默认深色，进入时把状态栏图标换成浅色
+  // 状态栏内容色跟随当前阅读主题，离开时交还给浅色页面
   useEffect(() => {
-    StatusBar.setBarStyle('light-content', true);
-  }, []);
+    StatusBar.setBarStyle(
+      mode === 'dark' ? 'light-content' : 'dark-content',
+      true,
+    );
+    return () => StatusBar.setBarStyle('dark-content', true);
+  }, [mode]);
 
   return (
     <View
@@ -227,8 +231,6 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     columnGap: 10,
     rowGap: 4,
-    // 标签整体做了淡化
-    opacity: 0.45,
   },
   tag: {
     fontSize: 12,

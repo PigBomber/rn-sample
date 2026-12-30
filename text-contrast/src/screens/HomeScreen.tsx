@@ -1,5 +1,5 @@
-import React from 'react';
-import {Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View} from 'react-native';
+import React, {useEffect} from 'react';
+import {Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View} from 'react-native';
 import {Header} from '../components/Header';
 import {palette} from '../theme';
 import type {Route} from '../types';
@@ -20,6 +20,11 @@ export function HomeScreen({
 }: {
   onOpen: (route: Exclude<Route, 'home'>) => void;
 }) {
+  // 入口页固定浅色，首次可见就显式使用深色状态栏内容
+  useEffect(() => {
+    StatusBar.setBarStyle('dark-content', true);
+  }, []);
+
   return (
     <View style={styles.root} testID="home">
       <SafeAreaView style={styles.safe}>

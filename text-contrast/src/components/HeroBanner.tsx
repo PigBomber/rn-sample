@@ -16,6 +16,7 @@ export function HeroBanner({onPress}: HeroBannerProps) {
       testID="news-hero">
       <View style={styles.glow} />
       <View style={styles.sun} />
+      <View style={styles.scrim} />
       <View style={styles.text}>
         <Text style={styles.title} numberOfLines={2} testID="news-hero-title">
           本周精选 · 城市夜跑路线
@@ -55,6 +56,10 @@ const styles = StyleSheet.create({
     right: 40,
     top: 24,
     backgroundColor: palette.heroSun,
+  },
+  scrim: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(0, 0, 0, 0.58)',
   },
   text: {
     maxWidth: '100%',

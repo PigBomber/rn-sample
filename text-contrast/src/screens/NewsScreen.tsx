@@ -1,5 +1,5 @@
-import React, {useState} from 'react';
-import {Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View} from 'react-native';
+import React, {useEffect, useState} from 'react';
+import {Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View} from 'react-native';
 import {Header} from '../components/Header';
 import {HeroBanner} from '../components/HeroBanner';
 import {NewsCard} from '../components/NewsCard';
@@ -17,6 +17,11 @@ type NewsScreenProps = {
 export function NewsScreen({onBack, onOpenArticle}: NewsScreenProps) {
   const [category, setCategory] = useState<NewsCategory>('recommend');
   const [subscribed, setSubscribed] = useState(false);
+
+  // 资讯页固定浅色，显式使用深色状态栏内容
+  useEffect(() => {
+    StatusBar.setBarStyle('dark-content', true);
+  }, []);
 
   const items =
     category === 'recommend'
